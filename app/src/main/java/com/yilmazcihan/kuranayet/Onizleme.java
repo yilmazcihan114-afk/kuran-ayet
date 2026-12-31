@@ -13,7 +13,7 @@ import android.widget.Toast;
 
 /** Seçilen görseli önizler ve duvar kağıdı yapar. */
 public class Onizleme extends Activity {
-    private int no, en, boy;
+    private int no, en, boy, sonIstek;
     private boolean ayetli = true;
     private int[] ayet;
     private ImageView resim;
@@ -28,7 +28,7 @@ public class Onizleme extends Activity {
         getWindowManager().getDefaultDisplay().getRealMetrics(m);
         en = Math.min(m.widthPixels, m.heightPixels);
         boy = Math.max(m.widthPixels, m.heightPixels);
-        LinearLayout kok = Ui.ekran(this, Gorsel.ADLAR[no]);
+        LinearLayout kok = Ui.ekran(this, Gorsel.ad(no));
         resim = new ImageView(this);
         resim.setContentDescription("Duvar kağıdı önizlemesi");
         LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, 0, 1);
@@ -55,11 +55,17 @@ public class Onizleme extends Activity {
     }
 
     private void ciz() {
-        try {
-            resim.setImageBitmap(Gorsel.hazirla(this, no, en / 2, boy / 2, ayetli ? ayet : null));
-        } catch (Exception e) {
-            Toast.makeText(this, "Görsel açılamadı", Toast.LENGTH_LONG).show();
-        }
+        int istek = ++sonIstek;
+        int[] secilen = ayetli ? ayet : null;
+        if (no >= Gorsel.DOSYALAR.length) Toast.makeText(this, "Fotoğraf yükleniyor…", Toast.LENGTH_SHORT).show();
+        new Thread(() -> {
+            try {
+                Bitmap bit = Gorsel.hazirla(getApplicationContext(), no, en / 2, boy / 2, secilen);
+                runOnUiThread(() -> { if (istek == sonIstek) resim.setImageBitmap(bit); });
+            } catch (Exception e) {
+                runOnUiThread(() -> Toast.makeText(this, "Görsel açılamadı. İnternet bağlantınızı kontrol edin.", Toast.LENGTH_LONG).show());
+            }
+        }).start();
     }
 
     private void sor() {

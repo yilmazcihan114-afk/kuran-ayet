@@ -58,14 +58,27 @@ public class MainActivity extends Activity {
         ic.addView(durumYazisi, Ui.boy(this, 8));
         ayetiYaz();
 
-        LinearLayout s1 = new LinearLayout(this);
-        s1.addView(karo(t, R.drawable.ic_kitap, "Kur'an-ı Kerim", "Arapça ve meal", SureListesi.class), Ui.esit(this, 6));
-        s1.addView(karo(t, R.drawable.ic_kissa, "Kıssalar", "Peygamber kıssaları", KissaListesi.class), Ui.esit(this, 6));
-        ic.addView(s1, Ui.boy(this, 4));
-        LinearLayout s2 = new LinearLayout(this);
-        s2.addView(karo(t, R.drawable.ic_resim, "Duvar Kağıtları", "Manzara ve semboller", DuvarKagidi.class), Ui.esit(this, 6));
-        s2.addView(karo(t, R.drawable.ic_ayar, "Ayarlar", "Renk ve widget", Ayarlar.class), Ui.esit(this, 6));
-        ic.addView(s2, Ui.boy(this, 12));
+        Object[][] bolumler = {
+            {R.drawable.ic_kitap, "Kur'an-ı Kerim", "Arapça ve meal", SureListesi.class},
+            {R.drawable.ic_kissa, "Kıssalar", "Peygamber kıssaları", KissaListesi.class},
+            {R.drawable.ic_vakit, "Namaz Vakitleri", "81 il", Vakitler.class},
+            {R.drawable.ic_kible, "Kıble Yönü", "Pusula", Kible.class},
+            {R.drawable.ic_ay, "İmsakiye", "Ramazan 2027", Imsakiye.class},
+            {R.drawable.ic_gun, "Önemli Günler", "Hazır mesajlar", OnemliGunler.class},
+            {R.drawable.ic_bilgi, "Dinî Bilgiler", "Farzlar ve ibadetler", DiniBilgiler.class},
+            {R.drawable.ic_resim, "Duvar Kağıtları", "Fotoğraf ve çizim", DuvarKagidi.class},
+            {R.drawable.ic_ayar, "Ayarlar", "Renk ve widget", Ayarlar.class}
+        };
+        LinearLayout satir = null;
+        for (int i = 0; i < bolumler.length; i++) {
+            if (i % 2 == 0) {
+                satir = new LinearLayout(this);
+                ic.addView(satir, Ui.boy(this, i == 0 ? 4 : 12));
+            }
+            Object[] x = bolumler[i];
+            satir.addView(karo(t, (Integer) x[0], (String) x[1], (String) x[2], (Class<?>) x[3]), Ui.esit(this, 6));
+        }
+        if (bolumler.length % 2 == 1) satir.addView(new android.view.View(this), Ui.esit(this, 6));
     }
 
     private LinearLayout karo(Tema t, int simge, String ad, String alt, Class<?> hedef) {

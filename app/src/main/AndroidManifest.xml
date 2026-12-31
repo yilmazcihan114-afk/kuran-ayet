@@ -17,6 +17,12 @@
         <activity android:name=".DuvarKagidi" android:exported="false" />
         <activity android:name=".Onizleme" android:exported="false" />
         <activity android:name=".Ayarlar" android:exported="false" />
+        <activity android:name=".Vakitler" android:exported="false" />
+        <activity android:name=".Kible" android:exported="false" />
+        <activity android:name=".Imsakiye" android:exported="false" />
+        <activity android:name=".OnemliGunler" android:exported="false" />
+        <activity android:name=".Mesajlar" android:exported="false" />
+        <activity android:name=".DiniBilgiler" android:exported="false" />
         <receiver android:name=".AyetWidget" android:exported="false">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/ayet_widget_info" />

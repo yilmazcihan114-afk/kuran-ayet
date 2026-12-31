@@ -17,9 +17,18 @@ final class Gorsel {
     static final String[] DOSYALAR = {"iki_deniz", "daglar", "yildizli_gece", "medine", "mekke", "col", "desen", "ufuk"};
     static final String[] ADLAR = {"İki deniz", "Dağlar", "Yıldızlı gece", "Medine", "Kâbe", "Çöl kervanı", "İslami desen", "Deniz ufku"};
 
+    static String ad(int no) {
+        return no < DOSYALAR.length ? ADLAR[no] : Foto.LISTE[no - DOSYALAR.length][1];
+    }
+
     static Bitmap yukle(Context c, int no, int ornekleme) throws IOException {
         BitmapFactory.Options o = new BitmapFactory.Options();
         o.inSampleSize = ornekleme;
+        if (no >= DOSYALAR.length) {
+            Bitmap b = BitmapFactory.decodeFile(Foto.indir(c, no - DOSYALAR.length, 3840).getPath(), o);
+            if (b == null) throw new IOException("Fotoğraf okunamadı");
+            return b;
+        }
         try (InputStream in = c.getAssets().open("dk/" + DOSYALAR[no] + ".jpg")) {
             return BitmapFactory.decodeStream(in, null, o);
         }
@@ -35,6 +44,14 @@ final class Gorsel {
         tuval.drawBitmap(kaynak, null, new RectF((en - w) / 2, (boy - h) / 2, (en + w) / 2, (boy + h) / 2),
                 new Paint(Paint.FILTER_BITMAP_FLAG));
         if (ayet != null) ayetYaz(c, tuval, en, boy, ayet);
+        if (no >= DOSYALAR.length) {
+            Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+            p.setColor(0xCCFFFFFF);
+            p.setShadowLayer(4, 0, 0, 0xFF000000);
+            p.setTextSize(en * 0.022f);
+            p.setTextAlign(Paint.Align.CENTER);
+            tuval.drawText(Foto.LISTE[no - DOSYALAR.length][2] + " · Wikimedia Commons", en / 2f, boy * 0.93f, p);
+        }
         return sonuc;
     }
 
