@@ -1,76 +1,119 @@
 package com.yilmazcihan.kuranayet;
 
 import android.app.Activity;
-import android.appwidget.AppWidgetManager;
-import android.content.ComponentName;
 import android.content.Intent;
 import android.os.Bundle;
-import android.widget.ArrayAdapter;
-import android.widget.ListView;
+import android.view.Gravity;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.TextView;
-import org.json.JSONObject;
-import java.util.ArrayList;
-import java.util.List;
 
+/** Ana sayfa: anın ayeti ve bölümler. Her dönüşte yeni ayet gösterilir. */
 public class MainActivity extends Activity {
+    private static boolean indiriliyor;
+    private static volatile String durum;
+    private int[] ayet;
+    private TextView durumYazisi, mealYazisi, kaynakYazisi;
+
     @Override
-    protected void onCreate(Bundle durum) {
-        super.onCreate(durum);
-        List<String> adlar = new ArrayList<>();
-        for (int i = 1; i <= Kuran.sureler(this).length(); i++) {
-            JSONObject s = Kuran.sure(this, i);
-            adlar.add(i + ". " + s.optString("transliteration") + "   " + s.optString("name"));
-        }
-        ListView liste = new ListView(this);
-        TextView baslik = new TextView(this);
-        basligiYaz(baslik);
-        baslik.setTextSize(18);
-        baslik.setPadding(40, 40, 40, 40);
-        baslik.setBackgroundColor(0xFFF7F4EA);
-        baslik.setTextColor(0xFF14322C);
-        liste.addHeaderView(baslik, null, false);
-        liste.setAdapter(new ArrayAdapter<>(this, android.R.layout.simple_list_item_1, adlar));
-        liste.setOnItemClickListener((p, v, konum, id) ->
-                startActivity(new Intent(this, SureActivity.class).putExtra("sure", (int) id + 1)));
-        liste.setFitsSystemWindows(true);
-        setContentView(liste);
-        baslik.setOnClickListener(v -> mealiGuncelle(baslik));
-        mealiGuncelle(baslik);
+    protected void onResume() {
+        super.onResume();
+        ayet = Kuran.yeniAyet(this);
+        ciz();
+        mealiGuncelle();
     }
 
-    private boolean indiriliyor;
+    private void ciz() {
+        Tema t = Tema.al(this);
+        LinearLayout ic = Ui.kaydirilan(Ui.ekran(this, null));
+        getWindow().setStatusBarColor(t.zemin);
+        getWindow().getDecorView().setSystemUiVisibility(t.no == 1 ? 0
+                : android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | android.view.View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
 
-    private void basligiYaz(TextView baslik) {
-        int[] a = Kuran.saatinAyeti();
-        String meal = Meal.ayet(this, a[0], a[1]);
-        baslik.setText("Saatin ayeti · " + Kuran.sure(this, a[0]).optString("transliteration") + " " + a[0] + ":" + a[1]
-                + "\n\n" + Kuran.arapca(this, a[0], a[1])
-                + (meal == null ? "" : "\n\n" + meal + "\n\n" + Meal.kaynak(this)));
+        ic.addView(Ui.yazi(this, "Selamün aleyküm", 14, t.soluk), Ui.boy(this, 8));
+        ic.addView(Ui.kalin(this, "Kur'an Ayet", 28, t.yazi));
+
+        LinearLayout buyuk = Ui.kutu(this, t.ana);
+        buyuk.setBackground(Ui.zemin(this, t.ana, t.ana2, 28));
+        TextView ust = Ui.kalin(this, "✦  ANIN AYETİ  ✦", 13, 0xFFF0D58C);
+        ust.setGravity(Gravity.CENTER);
+        ust.setLetterSpacing(0.12f);
+        buyuk.addView(ust);
+        buyuk.addView(Ui.arapca(this, Kuran.arapca(this, ayet[0], ayet[1]), 28, 0xFFFFFFFF), Ui.boy(this, 8));
+        mealYazisi = Ui.yazi(this, "", 16, 0xFFF4F1E8);
+        mealYazisi.setGravity(Gravity.CENTER);
+        buyuk.addView(mealYazisi, Ui.boy(this, 10));
+        kaynakYazisi = Ui.yazi(this, "", 11, 0xCCFFFFFF);
+        kaynakYazisi.setGravity(Gravity.CENTER);
+        buyuk.addView(kaynakYazisi, Ui.boy(this, 10));
+        LinearLayout dugmeler = new LinearLayout(this);
+        dugmeler.addView(Ui.dugme(this, "Surede oku", 0x2EFFFFFF, 0xFFFFFFFF, () ->
+                startActivity(new Intent(this, SureActivity.class).putExtra("sure", ayet[0]).putExtra("ayet", ayet[1]))), Ui.esit(this, 4));
+        dugmeler.addView(Ui.dugme(this, "Paylaş", 0x2EFFFFFF, 0xFFFFFFFF, () -> Ui.paylas(this, ayet)), Ui.esit(this, 4));
+        buyuk.addView(dugmeler, Ui.boy(this, 14));
+        ic.addView(buyuk, Ui.boy(this, 16));
+
+        durumYazisi = Ui.yazi(this, "", 13, t.vurgu);
+        durumYazisi.setOnClickListener(v -> mealiGuncelle());
+        ic.addView(durumYazisi, Ui.boy(this, 8));
+        ayetiYaz();
+
+        LinearLayout s1 = new LinearLayout(this);
+        s1.addView(karo(t, R.drawable.ic_kitap, "Kur'an-ı Kerim", "Arapça ve meal", SureListesi.class), Ui.esit(this, 6));
+        s1.addView(karo(t, R.drawable.ic_kissa, "Kıssalar", "Peygamber kıssaları", KissaListesi.class), Ui.esit(this, 6));
+        ic.addView(s1, Ui.boy(this, 4));
+        LinearLayout s2 = new LinearLayout(this);
+        s2.addView(karo(t, R.drawable.ic_resim, "Duvar Kağıtları", "Manzara ve semboller", DuvarKagidi.class), Ui.esit(this, 6));
+        s2.addView(karo(t, R.drawable.ic_ayar, "Ayarlar", "Renk ve widget", Ayarlar.class), Ui.esit(this, 6));
+        ic.addView(s2, Ui.boy(this, 12));
+    }
+
+    private LinearLayout karo(Tema t, int simge, String ad, String alt, Class<?> hedef) {
+        LinearLayout k = Ui.kutu(this, t.kart);
+        ImageView i = new ImageView(this);
+        i.setImageResource(simge);
+        i.setColorFilter(t.vurgu);
+        k.addView(i, new LinearLayout.LayoutParams(Ui.dp(this, 36), Ui.dp(this, 36)));
+        k.addView(Ui.kalin(this, ad, 16, t.yazi), Ui.boy(this, 14));
+        k.addView(Ui.yazi(this, alt, 12, t.soluk), Ui.boy(this, 2));
+        Ui.dokunulur(k, () -> startActivity(new Intent(this, hedef)));
+        return k;
+    }
+
+    private void ayetiYaz() {
+        String meal = Meal.ayet(this, ayet[0], ayet[1]);
+        mealYazisi.setText(meal == null ? "" : meal);
+        kaynakYazisi.setText(Kuran.ad(this, ayet) + (meal == null ? "" : "\n" + Meal.kaynak(this)));
+        durumYazisi.setText(durum == null ? "" : durum);
     }
 
     /** İlk açılışta meali indirir, sonraki açılışlarda yeni sürüm var mı bakar. */
-    private void mealiGuncelle(TextView baslik) {
-        if (indiriliyor) return;
+    private void mealiGuncelle() {
+        if (indiriliyor) { beklet(); return; }
         indiriliyor = true;
         new Thread(() -> {
             String hata = null;
             try {
-                Meal.guncelle(getApplicationContext(), no -> runOnUiThread(() -> {
-                    basligiYaz(baslik);
-                    baslik.append("\n\nMeal indiriliyor: " + no + " / 114");
-                }));
+                Meal.guncelle(getApplicationContext(), no -> {
+                    durum = "Meal indiriliyor: " + no + " / 114";
+                    runOnUiThread(this::ayetiYaz);
+                });
             } catch (Exception e) {
                 hata = e.getMessage();
             }
-            String sonHata = hata;
-            runOnUiThread(() -> {
-                indiriliyor = false;
-                basligiYaz(baslik);
-                if (sonHata != null && Meal.surum(this) == null)
-                    baslik.append("\n\nMeal indirilemedi: " + sonHata + "\nTekrar denemek için buraya dokunun.");
-                AppWidgetManager y = AppWidgetManager.getInstance(this);
-                new AyetWidget().onUpdate(this, y, y.getAppWidgetIds(new ComponentName(this, AyetWidget.class)));
-            });
+            durum = hata != null && Meal.surum(getApplicationContext()) == null
+                    ? "Meal indirilemedi (" + hata + "). Tekrar denemek için dokunun." : null;
+            indiriliyor = false;
+            AyetWidget.yenile(getApplicationContext());
+            runOnUiThread(this::ayetiYaz);
         }).start();
+    }
+
+    /** İndirme başka bir ekran örneğinde sürüyorsa bitene kadar yazıyı tazeler. */
+    private void beklet() {
+        durumYazisi.postDelayed(() -> {
+            ayetiYaz();
+            if (indiriliyor) beklet();
+        }, 1000);
     }
 }

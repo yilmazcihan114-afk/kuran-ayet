@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.SET_WALLPAPER" />
     <application android:label="@string/app_name" android:icon="@drawable/ic_app" android:supportsRtl="true"
-        android:theme="@android:style/Theme.Material.Light.DarkActionBar">
+        android:theme="@android:style/Theme.Material.Light.NoActionBar">
         <activity android:name=".MainActivity" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -10,6 +11,12 @@
             </intent-filter>
         </activity>
         <activity android:name=".SureActivity" android:exported="false" />
+        <activity android:name=".SureListesi" android:exported="false" />
+        <activity android:name=".KissaListesi" android:exported="false" />
+        <activity android:name=".KissaActivity" android:exported="false" />
+        <activity android:name=".DuvarKagidi" android:exported="false" />
+        <activity android:name=".Onizleme" android:exported="false" />
+        <activity android:name=".Ayarlar" android:exported="false" />
         <receiver android:name=".AyetWidget" android:exported="false">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/ayet_widget_info" />

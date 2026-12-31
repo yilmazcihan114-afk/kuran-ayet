@@ -4,45 +4,51 @@ import android.app.Activity;
 import android.os.Bundle;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.ArrayAdapter;
+import android.widget.BaseAdapter;
+import android.widget.LinearLayout;
 import android.widget.ListView;
-import android.widget.TextView;
-import org.json.JSONArray;
 import org.json.JSONObject;
-import java.util.ArrayList;
-import java.util.List;
 
 public class SureActivity extends Activity {
     @Override
-    protected void onCreate(Bundle durum) {
-        super.onCreate(durum);
+    protected void onCreate(Bundle b) {
+        super.onCreate(b);
+        Tema t = Tema.al(this);
         int no = getIntent().getIntExtra("sure", 1);
         JSONObject sure = Kuran.sure(this, no);
-        setTitle(sure.optString("transliteration"));
-        JSONArray ayetler = sure.optJSONArray("verses");
-        List<String> satirlar = new ArrayList<>();
-        for (int i = 0; i < ayetler.length(); i++) {
-            String meal = Meal.ayet(this, no, i + 1);
-            satirlar.add(ayetler.optJSONObject(i).optString("text") + "  (" + (i + 1) + ")"
-                    + (meal == null ? "" : "\n\n" + meal));
-        }
+        int sayi = sure.optJSONArray("verses").length();
+        float boyut = Tema.ayar(this).getInt("yazi", 28);
+        LinearLayout kok = Ui.ekran(this, sure.optString("transliteration") + " Suresi");
+        kok.addView(Ui.yazi(this, Meal.surum(this) == null
+                ? "Meal henüz indirilmedi. Ana sayfadan indirebilirsiniz."
+                : Meal.kaynak(this) + "  ·  Paylaşmak için ayete dokunun", 11, t.soluk), kenarli());
         ListView liste = new ListView(this);
-        TextView atif = new TextView(this);
-        atif.setText(Meal.surum(this) == null ? "Meal henüz indirilmedi. Ana ekrandan indirebilirsiniz." : Meal.kaynak(this));
-        atif.setPadding(40, 24, 40, 24);
-        liste.addHeaderView(atif, null, false);
-        liste.setAdapter(new ArrayAdapter<String>(this, android.R.layout.simple_list_item_1, satirlar) {
-            @Override
-            public View getView(int konum, View eski, ViewGroup ust) {
-                TextView t = (TextView) super.getView(konum, eski, ust);
-                t.setTextSize(22);
-                t.setLineSpacing(0, 1.3f);
-                t.setPadding(40, 30, 40, 30);
-                return t;
+        liste.setDivider(null);
+        liste.setAdapter(new BaseAdapter() {
+            public int getCount() { return sayi; }
+            public Object getItem(int i) { return i; }
+            public long getItemId(int i) { return i; }
+            public View getView(int i, View eski, ViewGroup ust) {
+                LinearLayout dis = new LinearLayout(SureActivity.this);
+                dis.setPadding(Ui.dp(SureActivity.this, 14), Ui.dp(SureActivity.this, 6),
+                        Ui.dp(SureActivity.this, 14), Ui.dp(SureActivity.this, 6));
+                LinearLayout k = Ui.kutu(SureActivity.this, t.kart);
+                k.addView(Ui.kalin(SureActivity.this, no + ":" + (i + 1), 12, t.vurgu));
+                k.addView(Ui.arapca(SureActivity.this, Kuran.arapca(SureActivity.this, no, i + 1), boyut, t.yazi), Ui.boy(SureActivity.this, 4));
+                String meal = Meal.ayet(SureActivity.this, no, i + 1);
+                if (meal != null) k.addView(Ui.yazi(SureActivity.this, meal, 16, t.yazi), Ui.boy(SureActivity.this, 10));
+                Ui.dokunulur(k, () -> Ui.paylas(SureActivity.this, new int[]{no, i + 1}));
+                dis.addView(k, new LinearLayout.LayoutParams(-1, -2));
+                return dis;
             }
         });
-        liste.setSelection(getIntent().getIntExtra("ayet", 1) == 1 ? 0 : getIntent().getIntExtra("ayet", 1));
-        liste.setFitsSystemWindows(true);
-        setContentView(liste);
+        liste.setSelection(getIntent().getIntExtra("ayet", 1) - 1);
+        kok.addView(liste, new LinearLayout.LayoutParams(-1, 0, 1));
+    }
+
+    private LinearLayout.LayoutParams kenarli() {
+        LinearLayout.LayoutParams p = Ui.boy(this, 10);
+        p.leftMargin = p.rightMargin = Ui.dp(this, 20);
+        return p;
     }
 }
