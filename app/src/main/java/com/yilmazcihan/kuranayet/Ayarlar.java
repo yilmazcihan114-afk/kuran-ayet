@@ -1,6 +1,13 @@
 package com.yilmazcihan.kuranayet;
 
+import android.Manifest;
 import android.app.Activity;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.net.Uri;
+import android.os.Build;
+import android.provider.Settings;
+import android.widget.TextView;
 import android.appwidget.AppWidgetManager;
 import android.content.ComponentName;
 import android.os.Bundle;
@@ -16,6 +23,20 @@ public class Ayarlar extends Activity {
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         ciz();
+    }
+
+    /** Alarm izni ekranından dönünce görünümü ve alarmı tazeler. */
+    @Override
+    protected void onResume() {
+        super.onResume();
+        Bildirim.kur(this);
+        ciz();
+    }
+
+    private void izinIste() {
+        if (Build.VERSION.SDK_INT >= 33
+                && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED)
+            requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 1);
     }
 
     private void ciz() {
@@ -38,6 +59,37 @@ public class Ayarlar extends Activity {
                     || !y.requestPinAppWidget(new ComponentName(this, AyetWidget.class), null, null))
                 Toast.makeText(this, "Ana ekrana basılı tutup Widget'lar bölümünden ekleyin", Toast.LENGTH_LONG).show();
         }), Ui.boy(this, 18));
+
+        LinearLayout bildirim = bolum(t, ic, "Vakitlerde ayet bildirimi");
+        bildirim.addView(Ui.yazi(this, "Bildirim istediğiniz vakitlere dokunun. İl: " + Il.ad(this), 13, t.soluk));
+        LinearLayout vakitSirasi = new LinearLayout(this);
+        for (int i : Bildirim.VAKITLER) {
+            boolean secili = Bildirim.acik(this, i);
+            TextView d = Ui.dugme(this, Vakitler.ADLAR[i], secili ? t.ana2 : t.zemin, secili ? 0xFFFFFFFF : t.yazi, () -> {
+                Tema.ayar(this).edit().putBoolean("bildirim" + i, !secili).apply();
+                if (!secili) izinIste();
+                Bildirim.kur(this);
+                ciz();
+            });
+            d.setTextSize(12);
+            d.setPadding(0, 0, 0, 0);
+            d.setContentDescription(Vakitler.ADLAR[i] + (secili ? " bildirimi açık" : " bildirimi kapalı"));
+            vakitSirasi.addView(d, Ui.esit(this, 2));
+        }
+        bildirim.addView(vakitSirasi, Ui.boy(this, 8));
+        bildirim.addView(Ui.dugme(this, "İl değiştir", t.zemin, t.yazi, () -> Il.sec(this, this::ciz)), Ui.boy(this, 10));
+        if (!Bildirim.tamZamanli(this)) {
+            bildirim.addView(Ui.yazi(this, "Bildirimlerin tam vaktinde gelmesi için alarm izni gerekir; izin olmazsa gecikebilir.", 12, t.soluk), Ui.boy(this, 10));
+            bildirim.addView(Ui.dugme(this, "Alarm izni ver", t.zemin, t.yazi, () -> startActivity(new Intent(
+                    Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:" + getPackageName())))), Ui.boy(this, 8));
+        }
+        bildirim.addView(Ui.dugme(this, "Örnek bildirim gönder", t.ana, 0xFFFFFFFF, () -> {
+            izinIste();
+            Bildirim.goster(this, 2);
+        }), Ui.boy(this, 10));
+
+        ic.addView(Ui.dugme(this, "Hakkında ve gizlilik", t.kart, t.yazi,
+                () -> startActivity(new Intent(this, Hakkinda.class))), Ui.boy(this, 18));
 
         ScrollView s = kaydirici;
         s.post(() -> s.scrollTo(0, kaydirma));

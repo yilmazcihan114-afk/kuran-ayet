@@ -20,6 +20,7 @@ final class Il {
         new AlertDialog.Builder(a).setTitle("İlinizi seçin").setSingleChoiceItems(adlar, no(a), (d, i) -> {
             Tema.ayar(a).edit().putInt("il", i).apply();
             d.dismiss();
+            Bildirim.kur(a);
             sonra.run();
         }).show();
     }

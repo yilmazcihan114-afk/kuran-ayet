@@ -8,12 +8,14 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      KEYSTORE: ${{ secrets.YAYIN_ANAHTARI_BASE64 }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v4
-        with: { gradle-version: '8.7' }
+        with: { gradle-version: '8.11.1' }
       # Aynı imza anahtarı kullanılsın ki yeni APK eskisinin üzerine kurulabilsin
       - uses: actions/cache@v4
         with: { path: ~/.android/debug.keystore, key: debug-keystore-v1 }
@@ -21,7 +23,15 @@ jobs:
           mkdir -p ~/.android
           test -f ~/.android/debug.keystore || keytool -genkeypair -keystore ~/.android/debug.keystore -storepass android -keypass android -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
       - run: gradle assembleDebug --no-daemon
+      - name: Play Store paketi (imza anahtarı tanımlıysa)
+        if: env.KEYSTORE != ''
+        env:
+          YAYIN_SIFRESI: ${{ secrets.YAYIN_SIFRESI }}
+        run: |
+          echo "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/yayin.keystore"
+          YAYIN_ANAHTARI="$RUNNER_TEMP/yayin.keystore" gradle bundleRelease --no-daemon
+          cp app/build/outputs/bundle/release/app-release.aab ayet-vakti.aab
       - run: cp app/build/outputs/apk/debug/app-debug.apk kuran-ayet.apk
-      - run: gh release create "deneme-${{ github.run_number }}" kuran-ayet.apk --title "Deneme sürümü ${{ github.run_number }}" --notes "Telefonda denemek için" --prerelease --target "${{ github.sha }}"
+      - run: gh release create "deneme-${{ github.run_number }}" kuran-ayet.apk $(ls ayet-vakti.aab 2>/dev/null) --title "Deneme sürümü ${{ github.run_number }}" --notes "Telefonda denemek için" --prerelease --target "${{ github.sha }}"
         env:
           GH_TOKEN: ${{ github.token }}

@@ -54,6 +54,8 @@ public class Vakitler extends Activity {
             s.addView(Ui.kalin(this, Hesap.saat(v[i]), 17, renk));
             ic.addView(s, Ui.boy(this, 8));
         }
+        ic.addView(Ui.dugme(this, "Vakitlerde ayet bildirimi ayarla", t.ana, 0xFFFFFFFF,
+                () -> startActivity(new android.content.Intent(this, Ayarlar.class))), Ui.boy(this, 14));
         TextView not = Ui.yazi(this, "Vakitler il merkezi için telefonda hesaplanır; Diyanet takvimiyle birkaç dakika fark olabilir. İbadet için resmî takvimi esas alın.", 12, t.soluk);
         ic.addView(not, Ui.boy(this, 12));
         saat.postDelayed(yenile, 30000);

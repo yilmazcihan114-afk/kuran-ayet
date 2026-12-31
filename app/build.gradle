@@ -1,13 +1,24 @@
 plugins { id 'com.android.application' }
 android {
     namespace 'com.yilmazcihan.kuranayet'
-    compileSdk 34
+    compileSdk 36
     defaultConfig {
         applicationId 'com.yilmazcihan.kuranayet'
         minSdk 26
-        targetSdk 34
-        versionCode 4
-        versionName '0.4'
+        targetSdk 36
+        versionCode 5
+        versionName '1.0'
     }
+    // Play Store imzası: anahtar yalnızca ortam değişkeniyle verilir, depoya konmaz
+    def anahtar = System.getenv('YAYIN_ANAHTARI')
+    signingConfigs {
+        if (anahtar) yayin {
+            storeFile file(anahtar)
+            storePassword System.getenv('YAYIN_SIFRESI')
+            keyAlias 'yayin'
+            keyPassword System.getenv('YAYIN_SIFRESI')
+        }
+    }
+    buildTypes { release { if (anahtar) signingConfig signingConfigs.yayin } }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }

@@ -1,4 +1,4 @@
-# Kur'an Ayet (ilk deneme sürümü)
+# Ayet Vakti
 
 - Sure listesi ve Arapça Kur'an okuma (internetsiz)
 - Yaklaşık saatte bir değişen ayet widget'ı

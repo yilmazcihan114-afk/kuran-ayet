@@ -21,6 +21,7 @@ public class MainActivity extends Activity {
         ayet = Kuran.yeniAyet(this);
         ciz();
         mealiGuncelle();
+        Bildirim.kur(this);
     }
 
     private void ciz() {
@@ -31,7 +32,7 @@ public class MainActivity extends Activity {
                 : android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | android.view.View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
 
         ic.addView(Ui.yazi(this, "Selamün aleyküm", 14, t.soluk), Ui.boy(this, 8));
-        ic.addView(Ui.kalin(this, "Kur'an Ayet", 28, t.yazi));
+        ic.addView(Ui.kalin(this, "Ayet Vakti", 28, t.yazi));
 
         LinearLayout buyuk = Ui.kutu(this, t.ana);
         buyuk.setBackground(Ui.zemin(this, t.ana, t.ana2, 28));
@@ -67,7 +68,7 @@ public class MainActivity extends Activity {
             {R.drawable.ic_gun, "Önemli Günler", "Hazır mesajlar", OnemliGunler.class},
             {R.drawable.ic_bilgi, "Dinî Bilgiler", "Farzlar ve ibadetler", DiniBilgiler.class},
             {R.drawable.ic_resim, "Duvar Kağıtları", "Fotoğraf ve çizim", DuvarKagidi.class},
-            {R.drawable.ic_ayar, "Ayarlar", "Renk ve widget", Ayarlar.class}
+            {R.drawable.ic_ayar, "Ayarlar", "Bildirim, renk, widget", Ayarlar.class}
         };
         LinearLayout satir = null;
         for (int i = 0; i < bolumler.length; i++) {

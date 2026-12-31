@@ -104,7 +104,6 @@ final class Ui {
         LinearLayout kok = new LinearLayout(a);
         kok.setOrientation(LinearLayout.VERTICAL);
         kok.setBackgroundColor(t.zemin);
-        kok.setFitsSystemWindows(true);
         if (baslik != null) {
             LinearLayout ust = new LinearLayout(a);
             ust.setGravity(Gravity.CENTER_VERTICAL);
@@ -117,6 +116,17 @@ final class Ui {
             ust.addView(kalin(a, baslik, 20, 0xFFFFFFFF));
             kok.addView(ust);
         }
+        View tepe = kok.getChildCount() > 0 ? kok.getChildAt(0) : null;
+        kok.setOnApplyWindowInsetsListener((v, i) -> {
+            if (tepe != null) {
+                tepe.setPadding(i.getSystemWindowInsetLeft(), i.getSystemWindowInsetTop(), i.getSystemWindowInsetRight(), 0);
+                v.setPadding(0, 0, 0, i.getSystemWindowInsetBottom());
+            } else {
+                v.setPadding(i.getSystemWindowInsetLeft(), i.getSystemWindowInsetTop(),
+                        i.getSystemWindowInsetRight(), i.getSystemWindowInsetBottom());
+            }
+            return i.consumeSystemWindowInsets();
+        });
         a.setContentView(kok);
         return kok;
     }

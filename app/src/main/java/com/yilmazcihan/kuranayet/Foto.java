@@ -26,7 +26,7 @@ final class Foto {
         if (dosya.length() > 0) return dosya;
         String adres = "https://commons.wikimedia.org/wiki/Special:FilePath/" + Uri.encode(LISTE[no][0]) + "?width=" + genislik;
         HttpURLConnection b = (HttpURLConnection) new URL(adres).openConnection();
-        b.setRequestProperty("User-Agent", "KuranAyet/0.4 (https://github.com/yilmazcihan114-afk/kuran-ayet)");
+        b.setRequestProperty("User-Agent", "AyetVakti/1.0 (https://github.com/yilmazcihan114-afk/kuran-ayet)");
         b.setConnectTimeout(20000);
         b.setReadTimeout(30000);
         File gecici = File.createTempFile("foto", ".tmp", c.getCacheDir());
