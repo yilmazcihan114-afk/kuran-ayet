@@ -3,7 +3,7 @@
 - Sure listesi ve Arapça Kur'an okuma (internetsiz)
 - Yaklaşık saatte bir değişen ayet widget'ı
 
-Türkçe karşılıklar **örnektir**; yayından önce izinli bir meal ile değiştirilecek.
+Türkçe meal: Rowwad Tercüme Merkezi, [QuranEnc.com](https://quranenc.com/tr/browse/turkish_rwwad). Uygulama ilk açılışta indirir; metin değiştirilmez, kaynak ve sürüm numarası gösterilir, yeni sürüm çıkınca güncellenir, meallerin yanında uygunsuz reklam gösterilmez.
 
 Arapça metin: [quran-json](https://github.com/risan/quran-json) (Risan Bagja Pradana), lisansı pakette CC-BY-4.0 olarak belirtilmiştir.
 Yayından önce metin güvenilir bir mushafla karşılaştırılmalıdır.

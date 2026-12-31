@@ -22,11 +22,15 @@ public class SureActivity extends Activity {
         JSONArray ayetler = sure.optJSONArray("verses");
         List<String> satirlar = new ArrayList<>();
         for (int i = 0; i < ayetler.length(); i++) {
-            String meal = Kuran.ornekMeal(no, i + 1);
+            String meal = Meal.ayet(this, no, i + 1);
             satirlar.add(ayetler.optJSONObject(i).optString("text") + "  (" + (i + 1) + ")"
-                    + (meal == null ? "" : "\n\n" + meal + " (örnek çeviri)"));
+                    + (meal == null ? "" : "\n\n" + meal));
         }
         ListView liste = new ListView(this);
+        TextView atif = new TextView(this);
+        atif.setText(Meal.surum(this) == null ? "Meal henüz indirilmedi. Ana ekrandan indirebilirsiniz." : Meal.kaynak(this));
+        atif.setPadding(40, 24, 40, 24);
+        liste.addHeaderView(atif, null, false);
         liste.setAdapter(new ArrayAdapter<String>(this, android.R.layout.simple_list_item_1, satirlar) {
             @Override
             public View getView(int konum, View eski, ViewGroup ust) {
@@ -37,7 +41,7 @@ public class SureActivity extends Activity {
                 return t;
             }
         });
-        liste.setSelection(getIntent().getIntExtra("ayet", 1) - 1);
+        liste.setSelection(getIntent().getIntExtra("ayet", 1) == 1 ? 0 : getIntent().getIntExtra("ayet", 1));
         liste.setFitsSystemWindows(true);
         setContentView(liste);
     }

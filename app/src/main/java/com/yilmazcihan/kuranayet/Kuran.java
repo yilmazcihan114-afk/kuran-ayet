@@ -7,17 +7,10 @@ import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 
-/** Arapça metni assets klasöründen okur; örnek Türkçe karşılıkları tutar. */
+/** Arapça metni assets klasöründen okur; widget ayetlerini seçer. */
 final class Kuran {
     /** {sure, ayet} */
     static final int[][] SECILI = {{94, 5}, {13, 28}, {2, 152}, {94, 6}, {94, 8}};
-    private static final String[] ORNEK = {
-        "Demek ki zorlukla beraber bir kolaylık vardır.",
-        "Bilin ki kalpler ancak Allah'ı anmakla huzur bulur.",
-        "Öyleyse beni anın, ben de sizi anayım.",
-        "Gerçekten, zorlukla beraber bir kolaylık vardır.",
-        "Ve yalnız Rabbine yönel."
-    };
     private static JSONArray veri;
 
     static synchronized JSONArray sureler(Context c) {
@@ -40,13 +33,6 @@ final class Kuran {
 
     static String arapca(Context c, int sure, int ayet) {
         return sure(c, sure).optJSONArray("verses").optJSONObject(ayet - 1).optString("text");
-    }
-
-    /** Ayet için örnek karşılık varsa döndürür, yoksa null. */
-    static String ornekMeal(int sure, int ayet) {
-        for (int i = 0; i < SECILI.length; i++)
-            if (SECILI[i][0] == sure && SECILI[i][1] == ayet) return ORNEK[i];
-        return null;
     }
 
     /** Her saat listedeki sıradaki ayet. */

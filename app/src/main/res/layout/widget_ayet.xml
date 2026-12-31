@@ -7,5 +7,7 @@
     <TextView android:id="@+id/arapca" android:layout_width="match_parent" android:layout_height="wrap_content"
         android:gravity="center" android:textDirection="rtl" android:textColor="#14322C" android:textSize="22sp" android:maxLines="3" />
     <TextView android:id="@+id/meal" android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:gravity="center" android:textColor="#14322C" android:textSize="14sp" android:maxLines="3" />
+        android:gravity="center" android:textColor="#14322C" android:textSize="14sp" android:maxLines="4" android:ellipsize="end" />
+    <TextView android:id="@+id/atif" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:textColor="#55665F" android:textSize="10sp" />
 </LinearLayout>
